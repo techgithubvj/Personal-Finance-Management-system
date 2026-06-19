@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FinEase — Track. Save. Grow.</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><i class="fa-solid fa-wallet"></i> FinEase</a>
+      <ul class="nav-links">
+        <li><a class="active" href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="income.html">Income</a></li>
+        <li><a href="expenses.html">Expenses</a></li>
+        <li><a href="goals.html">Goals</a></li>
+        <li><a href="insights.html">Insights</a></li>
+        <li><a href="profile.html">Profile</a></li>
+      </ul>
+      <div class="nav-ctas">
+        <button id="themeBtn" class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <a href="login.html" class="btn-outline">Login</a>
+        <a href="signup.html" class="btn">Get Started</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="container hero">
+    <div>
+      <h1 class="title"><span class="grad">FinEase</span></h1>
+      <p class="subtitle">Track. Save. Grow. — A minimal, professional finance app for India with INR, dark mode, and AI-driven recommendations.</p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap">
+        <a href="signup.html" class="btn"><i class="fa-solid fa-rocket"></i> Create Account</a>
+        <a href="dashboard.html" class="btn-outline"><i class="fa-solid fa-chart-line"></i> Explore Dashboard</a>
+      </div>
+    </div>
+    <div class="hero-cards">
+      <div class="float f1"><i class="fa-solid fa-indian-rupee-sign"></i> INR native</div>
+      <div class="float f2"><i class="fa-solid fa-brain"></i> AI Recommendations</div>
+      <div class="float f3"><i class="fa-solid fa-mobile-screen"></i> Mobile Ready</div>
+    </div>
+  </header>
+
+  <section class="section">
+    <div class="container">
+      <h2>Why FinEase?</h2>
+      <div class="grid" style="grid-template-columns: repeat(4, minmax(0,1fr));">
+        <div class="card"><h3>Clean UI</h3><p class="muted">Minimal, readable, and fast for first-time users.</p></div>
+        <div class="card"><h3>INR First</h3><p class="muted">Localized number formatting for India.</p></div>
+        <div class="card"><h3>Dark Mode</h3><p class="muted">Eye-comfort dark theme with a quick toggle.</p></div>
+        <div class="card"><h3>AI Insights</h3><p class="muted">Personalized suggestions for saving and investing.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><h3 class="brand"><i class="fa-solid fa-wallet"></i> FinEase</h3><p class="muted">Your INR-first personal finance companion.</p></div>
+      <div><h4>Quick Links</h4><p class="muted"><a class="link" href="dashboard.html">Dashboard</a></p><p class="muted"><a class="link" href="goals.html">Goals</a></p></div>
+      <div><h4>Legal</h4><p class="muted">Privacy</p><p class="muted">Terms</p></div>
+      <div><h4>Contact</h4><p class="muted">support@finease.app</p></div>
+    </div>
+    <div class="foot-note">© 2025 FinEase</div>
+  </footer>
+
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+

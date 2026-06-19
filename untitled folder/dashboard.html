@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dashboard — FinEase</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><i class="fa-solid fa-wallet"></i> FinEase</a>
+      <ul class="nav-links">
+        <li><a class="active" href="dashboard.html">Dashboard</a></li>
+        <li><a href="income.html">Income</a></li>
+        <li><a href="expenses.html">Expenses</a></li>
+        <li><a href="goals.html">Goals</a></li>
+        <li><a href="insights.html">Insights</a></li>
+      </ul>
+      <div class="nav-ctas">
+        <button id="themeBtn" class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+        <a href="profile.html" class="btn-outline"><i class="fa-solid fa-user"></i></a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container section">
+    <h2>Overview</h2>
+    <div class="grid grid-3">
+      <div class="card kpi"><i class="fa-solid fa-vault"></i> <div><div class="muted">Total Balance</div><div class="val" id="kpiBalance">₹0.00</div></div></div>
+      <div class="card kpi"><i class="fa-solid fa-arrow-trend-up"></i> <div><div class="muted">Income (This month)</div><div class="val" id="kpiIncome">₹0.00</div></div></div>
+      <div class="card kpi"><i class="fa-solid fa-arrow-trend-down"></i> <div><div class="muted">Expenses (This month)</div><div class="val" id="kpiExpenses">₹0.00</div></div></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:16px;">
+      <div class="card"><h3>Income vs Expenses</h3><canvas id="doughnut"></canvas></div>
+      <div class="card"><h3>Monthly Overview</h3><canvas id="bars"></canvas></div>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top:16px;">
+      <div class="card">
+        <h3 style="display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-lightbulb"></i> AI Recommendations</h3>
+        <div id="aiList" class="grid" style="margin-top:10px;"></div>
+        <div class="empty" id="aiEmpty" style="display:none;">No recommendations yet</div>
+      </div>
+      <div class="card">
+        <h3 style="display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-clock-rotate-left"></i> Recent Transactions</h3>
+        <div id="txnList" class="grid" style="margin-top:10px;"></div>
+        <div class="empty" id="txnEmpty">No transactions yet</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="foot-note">© 2025 FinEase</div>
+  </footer>
+
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const { balance, totalIncome, totalExpenses, transactions } = await dashboardAPI.getSummary();
+        document.getElementById('kpiBalance').textContent = formatINR(balance);
+        document.getElementById('kpiIncome').textContent = formatINR(totalIncome);
+        document.getElementById('kpiExpenses').textContent = formatINR(totalExpenses);
+
+        // Charts
+        const dctx = document.getElementById('doughnut');
+        new Chart(dctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Income', 'Expenses'],
+            datasets: [{ data: [totalIncome, totalExpenses], backgroundColor: ['#34d399', '#f87171'], borderWidth: 0 }]
+          },
+          options: { plugins: { legend: { position: 'bottom', labels: { color: '#9fb0d2' } } } }
+        });
+
+        const m = await dashboardAPI.getMonthlyStats(6);
+        const labels = m.stats.map(s => s.label);
+        const inc = m.stats.map(s => s.income);
+        const exp = m.stats.map(s => s.expenses);
+        const bctx = document.getElementById('bars');
+        new Chart(bctx, {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              { label: 'Income', data: inc, backgroundColor: '#34d399', borderRadius: 8 },
+              { label: 'Expenses', data: exp, backgroundColor: '#f87171', borderRadius: 8 }
+            ]
+          },
+          options: {
+            plugins: { legend: { labels: { color: '#9fb0d2' } } },
+            scales: { x: { ticks: { color: '#9fb0d2' } }, y: { ticks: { color: '#9fb0d2' } } }
+          }
+        });
+
+        // Transactions
+        const txnList = document.getElementById('txnList');
+        const txnEmpty = document.getElementById('txnEmpty');
+        if (transactions.length === 0) { txnEmpty.style.display = 'block'; } else {
+          txnEmpty.style.display = 'none';
+          transactions.forEach(t => {
+            const el = document.createElement('div');
+            el.className = 'card';
+            el.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<div><div style="font-weight:800">'+ (t.type === 'income' ? 'Income' : 'Expense') +' — '+ (t.category || '-') +'</div>' +
+              '<div class="muted">'+ (t.date || '') +'</div></div>' +
+              '<div style="font-weight:800; color:'+ (t.type === 'income' ? '#34d399' : '#f87171') +'">'+ formatINR(t.amount) +'</div>' +
+              '</div>';
+            txnList.appendChild(el);
+          });
+        }
+      } catch (e) {}
+
+      // AI recommendations
+      try {
+        const recs = await aiAPI.getRecommendations();
+        const list = document.getElementById('aiList');
+        const empty = document.getElementById('aiEmpty');
+        if (!recs.suggestions || recs.suggestions.length === 0) { empty.style.display = 'block'; return; }
+        empty.style.display = 'none';
+        recs.suggestions.forEach(s => {
+          const el = document.createElement('div');
+          el.className = 'card';
+          el.innerHTML = '<div style="font-weight:800; margin-bottom:6px;">'+ s.title +'</div><div class="muted">'+ s.detail +'</div>';
+          list.appendChild(el);
+        });
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
+
+

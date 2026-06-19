@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Insights — FinEase</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><i class="fa-solid fa-wallet"></i> FinEase</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="income.html">Income</a></li>
+        <li><a class="active" href="insights.html">Insights</a></li>
+      </ul>
+      <div class="nav-ctas">
+        <button id="themeBtn" class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container section">
+    <h2>Analytics</h2>
+    <div class="grid" style="grid-template-columns: 1fr 1fr;">
+      <div class="card"><h3>Expense by Category</h3><canvas id="pie"></canvas></div>
+      <div class="card"><h3>Spending Trend (6 months)</h3><canvas id="line"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3>Category Breakdown</h3>
+      <div id="breakdown" class="grid"></div>
+      <div id="breakdownEmpty" class="empty">No data yet</div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="foot-note">© 2025 FinEase</div>
+  </footer>
+
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const cat = await insightsAPI.getCategoryBreakdown();
+        const labels = cat.breakdown.map(i => i.category);
+        const values = cat.breakdown.map(i => i.total);
+        new Chart(document.getElementById('pie'), {
+          type: 'doughnut',
+          data: { labels, datasets: [{ data: values, backgroundColor: ['#60a5fa','#34d399','#fbbf24','#f87171','#a78bfa','#fb7185','#94a3b8'], borderWidth: 0 }] },
+          options: { plugins: { legend: { position:'bottom', labels: { color: '#9fb0d2' } } } }
+        });
+        const wrap = document.getElementById('breakdown');
+        const empty = document.getElementById('breakdownEmpty');
+        if (!values.length) { empty.style.display = 'block'; } else {
+          empty.style.display = 'none';
+          cat.breakdown.forEach(i => {
+            const el = document.createElement('div');
+            el.className = 'card';
+            el.innerHTML = '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+              '<div><div style="font-weight:800">'+ i.category +'</div><div class="muted">'+ i.count +' transactions</div></div>' +
+              '<div style="font-weight:800">'+ formatINR(i.total) +' ('+ i.percentage +'%)</div>' +
+              '</div>';
+            wrap.appendChild(el);
+          });
+        }
+      } catch (e) {}
+
+      try {
+        const trend = await insightsAPI.getSpendingTrends(6);
+        const labels = trend.trends.map(i => i.label);
+        const data = trend.trends.map(i => i.amount);
+        new Chart(document.getElementById('line'), {
+          type: 'line',
+          data: { labels, datasets: [{ label:'Expenses', data, borderColor:'#f87171', backgroundColor:'rgba(248,113,113,0.12)', tension:0.35, fill:true }] },
+          options: { plugins: { legend: { labels: { color:'#9fb0d2' } } }, scales: { x: { ticks: { color:'#9fb0d2' } }, y: { ticks: { color:'#9fb0d2' } } } }
+        });
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
+
+

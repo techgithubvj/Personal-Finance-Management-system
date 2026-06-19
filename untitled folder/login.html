@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login — FinEase</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><i class="fa-solid fa-wallet"></i> FinEase</a>
+      <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="dashboard.html">Dashboard</a></li>
+      </ul>
+      <div class="nav-ctas">
+        <button id="themeBtn" class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="auth-wrap">
+    <div class="card auth-card">
+      <div style="text-align:center; margin-bottom: 8px;">
+        <div class="brand" style="justify-content:center;"><i class="fa-solid fa-wallet"></i> FinEase</div>
+        <p class="muted">Welcome back — log in to continue</p>
+      </div>
+      <form id="loginForm" class="form">
+        <label class="label" for="email"><i class="fa-solid fa-envelope"></i> Email</label>
+        <input id="email" class="input" type="email" placeholder="you@example.com" required>
+
+        <label class="label" for="password"><i class="fa-solid fa-lock"></i> Password</label>
+        <div class="pw">
+          <input id="password" class="input" type="password" placeholder="Your password" required>
+          <button type="button" class="pw-toggle" data-target="password"><i class="fa-regular fa-eye"></i></button>
+        </div>
+
+        <button type="submit" class="btn btn-full"><i class="fa-solid fa-right-to-bracket"></i> Sign In</button>
+        <div class="divider"><span>or</span></div>
+        <button type="button" class="btn btn-google btn-full"><i class="fa-brands fa-google"></i> Continue with Google</button>
+        <p class="muted" style="text-align:center">No account? <a class="link" href="signup.html">Create one</a></p>
+      </form>
+    </div>
+  </main>
+
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
+
+

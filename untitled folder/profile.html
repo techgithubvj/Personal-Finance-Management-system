@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile — FinEase</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="index.html"><i class="fa-solid fa-wallet"></i> FinEase</a>
+      <ul class="nav-links">
+        <li><a href="dashboard.html">Dashboard</a></li>
+        <li><a href="income.html">Income</a></li>
+        <li><a class="active" href="profile.html">Profile</a></li>
+      </ul>
+      <div class="nav-ctas">
+        <button id="themeBtn" class="theme-toggle" title="Toggle theme"><i class="fa-solid fa-moon"></i></button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container section">
+    <h2>Profile</h2>
+    <div class="card">
+      <form class="form" id="profileForm">
+        <label class="label"><i class="fa-solid fa-user"></i> Full Name</label>
+        <input id="p_fullName" class="input" type="text">
+        <label class="label"><i class="fa-solid fa-envelope"></i> Email</label>
+        <input id="p_email" class="input" type="email">
+        <div class="row">
+          <div>
+            <label class="label"><i class="fa-solid fa-phone"></i> Phone</label>
+            <input id="p_phone" class="input" type="tel">
+          </div>
+          <div>
+            <label class="label"><i class="fa-solid fa-calendar"></i> Date of Birth</label>
+            <input id="p_dob" class="input" type="date">
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label class="label"><i class="fa-solid fa-indian-rupee-sign"></i> Currency</label>
+            <select id="p_currency" class="select"><option value="INR">INR (₹)</option></select>
+          </div>
+          <div>
+            <label class="label"><i class="fa-solid fa-clock"></i> Date Format</label>
+            <select id="p_dateFormat" class="select">
+              <option value="DD/MM/YYYY">DD/MM/YYYY</option>
+              <option value="MM/DD/YYYY">MM/DD/YYYY</option>
+              <option value="YYYY-MM-DD">YYYY-MM-DD</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" type="submit"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+      </form>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="foot-note">© 2025 FinEase</div>
+  </footer>
+
+  <script src="api.js"></script>
+  <script src="script.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const { user } = await authAPI.getCurrentUser();
+        document.getElementById('p_fullName').value = user.fullName || '';
+        document.getElementById('p_email').value = user.email || '';
+        document.getElementById('p_phone').value = user.phone || '';
+        document.getElementById('p_dob').value = user.dateOfBirth || '';
+        document.getElementById('p_currency').value = user.currency || 'INR';
+        document.getElementById('p_dateFormat').value = user.dateFormat || 'DD/MM/YYYY';
+      } catch (e) {}
+
+      document.getElementById('profileForm').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+          await profileAPI.update({
+            fullName: document.getElementById('p_fullName').value,
+            email: document.getElementById('p_email').value,
+            phone: document.getElementById('p_phone').value,
+            dateOfBirth: document.getElementById('p_dob').value,
+            currency: document.getElementById('p_currency').value,
+            dateFormat: document.getElementById('p_dateFormat').value
+          });
+          alert('Profile updated');
+        } catch (e) {
+          alert('Update failed');
+        }
+      });
+    });
+  </script>
+</body>
+</html>
+
+

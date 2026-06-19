@@ -1,0 +1,42 @@
+node_modules/
+package-lock.json
+.env
+database/*.db
+database/*.db-journal
+.DS_Store
+logs/
+*.log
+.vscode/
+.idea/
+dist/
+build/
+# Dependencies
+node_modules/
+package-lock.json
+
+# Environment variables
+.env
+
+# Database
+database/*.db
+database/*.db-journal
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Build files
+dist/
+build/
+
